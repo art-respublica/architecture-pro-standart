@@ -1,0 +1,42 @@
+@startuml
+title Bank Standart Context diagram
+
+top to bottom direction
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(customer, "Customer", "Customer of bank")
+
+System_Boundary(frontEnd, "Fronted bank clients") {
+    System(internetBank, "Internet bank", "Allow customers to interact with accounts and transactions")
+    System(site, "Site", "Allow customers to become familiar with bank propositions")
+    System(frontOffice, "Front Office", "Allow bank managers to interact with customer accounts")
+}
+
+System_Boundary(backend, "Backend bans services") {
+    System(kafka, "Kafka", "Message Broker")
+    System(abs, "ABS", "Automated banking system")
+    System(smsGateway, "Sms gateway", "Allow to send sms to customers")
+    System(callCenterSystem, "Call Center System", "Allow to communicate with customers")
+}
+
+System_Ext(telecomSystem, "Telecom system", "Telecom operator services")
+
+Rel(customer, site, "Browser", "")
+Rel(customer, internetBank, "Delphi client", "")
+Rel(customer, frontOffice, "Offline", "")
+
+Rel(site, kafka, "Apply for deposit", "HTTP")
+Rel(internetBank, kafka, "Apply for deposit, Confirm application", "HTTP")
+
+Rel(site, abs, "Get deposits data", "HTTP")
+Rel(internetBank, abs, "Get accounts and transactions data", "HTTP")
+Rel(kafka, abs, "Process messages", "JSON")
+Rel(frontOffice, abs, "Confirm application", "gRPC")
+
+Rel(abs, smsGateway, "Send sms code", "HTTP")
+Rel(abs, callCenterSystem, "Communication actions", "HTTP")
+
+Rel(smsGateway, telecomSystem, "Send sms code", "HTTP")
+
+@enduml
