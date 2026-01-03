@@ -1,0 +1,53 @@
+@startuml
+title Bank Standart Container diagram
+
+top to bottom direction
+
+!include https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(customer, "Customer", "Customer of bank")
+Container_Boundary(frontEnd, "Fronted bank clients") {
+    Container(internetBankClient, "Internet bank Client", "ASP.NET", "Allow customers to interact with accounts and transactions")
+    Container(site, "Site", "ReactJs, PHP", "Allow customers to become familiar with bank propositions")
+    Container(frontOffice, "Front Office", "Delphi", "Allow bank managers to interact with customer accounts")
+}
+
+Container_Boundary(backend, "Backend bank services") {
+    Container(internetBankServer, "Internet bank Backend", "ASP.NET", "Allow customers to interact with accounts and transactions")
+    Container(internetBankDatabase, "Internet Bank Database", "MS SQL", "Stores data and schedules")
+    Container(kafka, "Kafka", "Kafka", "Asynchronous Message Broker")
+    Container(abs, "ABS", "Java", "Automated banking system")
+    Container(absDatabase, "ABS Database", "Oracle", "Stores data and schedules")
+    Container(smsGateway, "Sms gateway", "Go", "Allow to send sms to customers")
+    Container(callCenterSystem, "Call Center System", "Allow to communicate with customers")
+    Container(creditConveyor, "Credit conveyor", "Decide to approve credit application")
+    Container(scoringSystem, "Scoring System", "Calculate a score of credit application")
+}
+
+System_Ext(telecomSystem, "Telecom system", "Telecom operator services")
+System_Ext(creditBureau, "Credit Bureau", "Provide customer credit history")
+
+Rel(customer, site, "Browser", "")
+Rel(customer, internetBankClient, "Delphi client", "")
+Rel(customer, frontOffice, "Offline", "")
+
+Rel(internetBankClient, internetBankServer, "Client-server interactions", "RPC")
+
+Rel(site, kafka, "Apply for credit", "HTTP")
+Rel(internetBankServer, kafka, "Apply for credit, Confirm application", "HTTP")
+
+Rel(kafka, abs, "Process messages", "JSON")
+Rel(frontOffice, abs, "Confirm application", "RPC")
+
+Rel(internetBankServer, internetBankDatabase, "CRUD")
+
+Rel(abs, absDatabase, "CRUD")
+Rel(abs, smsGateway, "Send sms code, Send credit decision", "HTTP")
+Rel(abs, callCenterSystem, "Communication actions", "HTTP")
+Rel(abs, creditConveyor, "Credit decision request", "HTTP")
+Rel(creditConveyor, scoringSystem, "Credit score request", "HTTP")
+
+Rel(smsGateway, telecomSystem, "Send sms code, Send credit decision", "HTTP")
+Rel(scoringSystem, creditBureau, "Credit history request", "HTTP")
+
+@enduml
